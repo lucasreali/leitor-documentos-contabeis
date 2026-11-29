@@ -30,7 +30,11 @@ Texto do documento:
 
 class LLMGemini:
     def __init__(self, api_key: str, modelo: str, tentativas: int = 4) -> None:
-        self._cliente = genai.Client(api_key=api_key)
+        # Saída estruturada (JSON mode) só existe na v1beta; algumas chaves caem na v1 por
+        # padrão e recebem 400 INVALID_ARGUMENT.
+        self._cliente = genai.Client(
+            api_key=api_key, http_options=types.HttpOptions(api_version="v1beta")
+        )
         self.modelo = modelo
         self.tentativas = tentativas
 
