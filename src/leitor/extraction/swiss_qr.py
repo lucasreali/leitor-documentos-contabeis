@@ -68,6 +68,25 @@ def _eh_qr_iban(iban: str) -> bool:
     return 30000 <= int(iban[4:9]) <= 31999
 
 
+_TABELA_MOD10 = (0, 9, 4, 6, 8, 2, 7, 1, 3, 5)
+
+
+def _qrr_valida(ref: str) -> bool:
+    """Referência QR (27 dígitos): o último é verificador, módulo 10 recursivo."""
+    transporte = 0
+    for c in ref[:26]:
+        transporte = _TABELA_MOD10[(transporte + int(c)) % 10]
+    return (10 - transporte) % 10 == int(ref[26])
+
+
+def _scor_valida(ref: str) -> bool:
+    """Creditor Reference ISO 11649: RF + 2 dígitos + até 21 alfanuméricos, mod 97 == 1."""
+    if not re.fullmatch(r"RF\d{2}[0-9A-Z]{1,21}", ref):
+        return False
+    rearranjado = ref[4:] + ref[:4]
+    return int("".join(str(int(c, 36)) for c in rearranjado)) % 97 == 1
+
+
 def _valor(texto: str) -> Decimal | None:
     if not texto:
         return None
@@ -129,6 +148,12 @@ def parse_swiss_qr(payload: str) -> DadosQR:
         raise QRInvalido(f"tipo de referência {tipo_ref} exige referência na linha 29")
     if tipo_ref == "QRR" and not re.fullmatch(r"\d{27}", referencia or ""):
         raise QRInvalido(f"referência QRR deve ter 27 dígitos: {referencia!r}")
+    if tipo_ref == "QRR" and not _qrr_valida(referencia or ""):
+        raise QRInvalido(f"referência QRR com dígito verificador errado: {referencia!r}")
+    if tipo_ref == "SCOR":
+        referencia = (referencia or "").replace(" ", "").upper()
+        if not _scor_valida(referencia):
+            raise QRInvalido(f"referência SCOR (ISO 11649) inválida: {referencia!r}")
     if (tipo_ref == "QRR") != _eh_qr_iban(iban):
         raise QRInvalido("referência QRR exige QR-IBAN (IID 30000-31999), e QR-IBAN exige QRR")
 

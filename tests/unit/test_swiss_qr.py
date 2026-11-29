@@ -184,6 +184,9 @@ def test_eh_swiss_qr() -> None:
         ({"ref": "12345"}, "referência"),
         ({"iban": IBAN}, "QR-IBAN"),
         ({"ref_tipo": "SCOR", "ref": "RF18539007547034"}, "QR-IBAN"),
+        ({"ref": "210000000003139471430009018"}, "dígito verificador"),
+        ({"iban": IBAN, "ref_tipo": "SCOR", "ref": "RF19539007547034"}, "ISO 11649"),
+        ({"iban": IBAN, "ref_tipo": "SCOR", "ref": "RF00XYZ"}, "ISO 11649"),
     ],
 )
 def test_payload_invalido(trocas: dict[str, str], mensagem: str) -> None:
