@@ -51,6 +51,11 @@ class Correcao(BaseModel):
         '"emissor.identificador": "11.222.333/0001-81"}',
     )
     rejeitar: bool = Field(default=False, description="Marca o documento como rejeitado")
+    confirmar_avisos: bool = Field(
+        default=False,
+        description="Confirma que os avisos do pipeline (confiança baixa, total diferente do "
+        "QR, falha do LLM, IBAN não lido) foram conferidos e podem ser descartados",
+    )
     observacao: str | None = None
 
 
@@ -74,6 +79,20 @@ def _resposta(doc: DocumentoSalvo, com_texto: bool = False) -> DocumentoResposta
     )
 
 
+class DocumentoRejeitado(Exception):  # noqa: N818 - nome de domínio
+    """Documento rejeitado não volta para a fila por correção de campo."""
+
+
+def _tem_float(valor: Any) -> bool:
+    if isinstance(valor, float):
+        return True
+    if isinstance(valor, dict):
+        return any(_tem_float(v) for v in valor.values())
+    if isinstance(valor, list):
+        return any(_tem_float(v) for v in valor)
+    return False
+
+
 def aplicar_correcao(
     resultado: ResultadoExtracao, correcao: Correcao, hoje: date | None = None
 ) -> ResultadoExtracao:
@@ -85,12 +104,25 @@ def aplicar_correcao(
                 "motivos_revisao": [*resultado.motivos_revisao, "rejeitado na revisão manual"],
             }
         )
+    if resultado.status == Status.REJEITADO:
+        raise DocumentoRejeitado("documento rejeitado não pode ser corrigido; envie de novo")
+
+    # Avisos que só o pipeline gera (divergência com o QR, confiança baixa, falha do LLM...)
+    # não são recalculados por validar(); continuam até a pessoa confirmar que conferiu.
+    da_validacao = set(validar(resultado.dados, hoje=hoje))
+    avisos_pipeline = [m for m in resultado.motivos_revisao if m not in da_validacao]
+
     bruto = resultado.dados.model_dump(mode="json")
     origens = dict(resultado.origens)
     for caminho, valor in correcao.campos.items():
         partes = caminho.split(".")
         if partes[0] not in DadosDocumento.model_fields or len(partes) > 2:
             raise ValueError(f"campo desconhecido: {caminho}")
+        if _tem_float(valor):
+            raise ValueError(
+                f'{caminho}: envie valores com casas decimais como string ("1234.50"), '
+                "não como número JSON, para não perder precisão"
+            )
         alvo = bruto
         if len(partes) == 2:
             if alvo.get(partes[0]) is None:
@@ -99,9 +131,21 @@ def aplicar_correcao(
             if not isinstance(alvo, dict):
                 raise ValueError(f"campo não é composto: {partes[0]}")
         alvo[partes[-1]] = valor
-        origens[caminho] = Origem.MANUAL
+        # Trocar um objeto inteiro (ex.: "emissor") invalida a origem dos subcampos.
+        for chave in [k for k in origens if k.startswith(f"{caminho}.")]:
+            del origens[chave]
+        if valor is None:
+            origens.pop(caminho, None)
+        elif isinstance(valor, dict) and len(partes) == 1:
+            origens.update(
+                {f"{caminho}.{k}": Origem.MANUAL for k, v in valor.items() if v is not None}
+            )
+        else:
+            origens[caminho] = Origem.MANUAL
     dados = DadosDocumento.model_validate(bruto)
     motivos = validar(dados, hoje=hoje)
+    if not correcao.confirmar_avisos:
+        motivos += avisos_pipeline
     return resultado.model_copy(
         update={
             "dados": dados,
@@ -134,7 +178,30 @@ COLUNAS_CSV = [
 ]
 
 
+def _texto_seguro(v: str) -> str:
+    """Evita injeção de fórmula ao abrir o CSV em planilha (=, +, -, @ no início)."""
+    return f"'{v}" if v[:1] in {"=", "+", "-", "@", "\t", "\r"} else v
+
+
+_COLUNAS_TEXTO = {
+    "nome_arquivo",
+    "numero",
+    "emissor_nome",
+    "emissor_identificador",
+    "destinatario_nome",
+    "destinatario_identificador",
+    "iban",
+    "referencia",
+    "motivos_revisao",
+}
+
+
 def _linha_csv(doc: DocumentoSalvo) -> dict[str, str]:
+    linha = _linha_csv_bruta(doc)
+    return {k: _texto_seguro(v) if k in _COLUNAS_TEXTO else v for k, v in linha.items()}
+
+
+def _linha_csv_bruta(doc: DocumentoSalvo) -> dict[str, str]:
     d = doc.resultado.dados
     dest = d.destinatario
 
@@ -249,6 +316,8 @@ def criar_app(pipeline: Pipeline, repositorio: RepositorioPort) -> FastAPI:
             novo = aplicar_correcao(doc.resultado, correcao)
         except ValidationError as erro:
             raise HTTPException(422, erro.errors(include_url=False)) from erro
+        except DocumentoRejeitado as erro:
+            raise HTTPException(409, str(erro)) from erro
         except ValueError as erro:
             raise HTTPException(422, str(erro)) from erro
         registro = {
@@ -256,6 +325,7 @@ def criar_app(pipeline: Pipeline, repositorio: RepositorioPort) -> FastAPI:
             "campos": correcao.campos,
             "rejeitar": correcao.rejeitar,
             "observacao": correcao.observacao,
+            "confirmar_avisos": correcao.confirmar_avisos,
             "status_anterior": doc.resultado.status.value,
         }
         return _resposta(repo(request).atualizar(id, novo, registro))

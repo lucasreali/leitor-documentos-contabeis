@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from leitor.adapters.falsos import LLMFalso, RepositorioMemoria
 from leitor.api.app import criar_app
+from leitor.domain.llm_schema import ParteLLM
 from tests.unit.test_pipeline import NFE, PDF_FALSO, extracao_ok, montar
 
 
@@ -88,3 +89,56 @@ def test_exportar_json_e_csv() -> None:
     linhas = list(csv.DictReader(io.StringIO(r.text)))
     assert {linha["nome_arquivo"] for linha in linhas} == {"nfe.xml", "doc.pdf"}
     assert {linha["total"] for linha in linhas} == {"15.00", "1000.00"}
+
+
+def test_correcao_nao_apaga_aviso_do_pipeline_sem_confirmacao() -> None:
+    pipeline, _ = montar(llm=LLMFalso(resposta=extracao_ok(confianca=0.3)))
+    c = TestClient(criar_app(pipeline, RepositorioMemoria()))
+    doc = enviar(c, PDF_FALSO)
+    assert doc["status"] == "revisao"
+    r = c.patch(f"/documentos/{doc['id']}", json={"campos": {"numero": "124"}})
+    assert r.json()["status"] == "revisao"
+    assert any("confiança do LLM" in m for m in r.json()["motivos_revisao"])
+    r = c.patch(f"/documentos/{doc['id']}", json={"confirmar_avisos": True})
+    assert r.json()["status"] == "extraido"
+
+
+def test_documento_rejeitado_nao_volta_por_correcao() -> None:
+    c = cliente()
+    doc = enviar(c, b"texto qualquer", "x.txt")
+    assert doc["status"] == "rejeitado"
+    assert c.patch(f"/documentos/{doc['id']}", json={"campos": {}}).status_code == 409
+
+
+def test_float_em_dinheiro_e_recusado() -> None:
+    c = cliente()
+    doc = enviar(c, PDF_FALSO)
+    r = c.patch(f"/documentos/{doc['id']}", json={"campos": {"total": 12345678901234567.89}})
+    assert r.status_code == 422
+
+
+def test_trocar_objeto_inteiro_atualiza_origens() -> None:
+    c = cliente()
+    doc = enviar(c, NFE, "nfe.xml")
+    r = c.patch(
+        f"/documentos/{doc['id']}",
+        json={
+            "campos": {
+                "emissor": {"nome": "Outra Ltda", "identificador": "11.222.333/0001-81"},
+                "destinatario": None,
+            }
+        },
+    )
+    origens = r.json()["origens"]
+    assert origens["emissor.nome"] == "manual"
+    assert not any(k.startswith("destinatario") for k in origens)
+
+
+def test_csv_neutraliza_formula() -> None:
+    pipeline, _ = montar(
+        llm=LLMFalso(resposta=extracao_ok(emissor=ParteLLM(nome='=HYPERLINK("http://x","clique")')))
+    )
+    c = TestClient(criar_app(pipeline, RepositorioMemoria()))
+    enviar(c, PDF_FALSO)
+    linha = next(csv.DictReader(io.StringIO(c.get("/exportar", params={"formato": "csv"}).text)))
+    assert linha["emissor_nome"].startswith("'=")
