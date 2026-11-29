@@ -62,7 +62,14 @@ def uid_suico_valido(uid: str) -> bool:
 
 def iban_valido(iban: str) -> bool:
     s = iban.replace(" ", "").upper()
-    if len(s) < 15 or len(s) > 34 or not s[:2].isalpha() or not s[2:4].isdigit():
+    if (
+        not s.isascii()
+        or not s.isalnum()
+        or len(s) < 15
+        or len(s) > 34
+        or not s[:2].isalpha()
+        or not s[2:4].isdigit()
+    ):
         return False
     rearranjado = s[4:] + s[:4]
     numerico = "".join(str(int(c, 36)) for c in rearranjado)

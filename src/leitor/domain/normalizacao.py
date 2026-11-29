@@ -15,23 +15,27 @@ def parse_valor(texto: str | None) -> Decimal | None:
     """Converte "R$ 1.234,56", "CHF 1'234.50", "1 234,50" ou "1234.5" em Decimal.
 
     Regra para o separador decimal: se há vírgula e ponto, o último é o decimal.
-    Se há só um deles, ele é decimal quando seguido de 1 ou 2 dígitos no fim;
-    caso contrário é separador de milhar.
+    Uma vírgula sozinha é decimal. Um ponto sozinho é decimal só com 1 ou 2 casas
+    ("1.500" é milhar, como no Brasil). O apóstrofo suíço é sempre milhar.
     """
     if texto is None:
         return None
     s = _SIMBOLOS_MOEDA.sub("", texto)
     s = re.sub(r"[\s'’`]", "", s)
-    negativo = s.startswith("-") or (s.startswith("(") and s.endswith(")"))
+    # Negativo: "-15,00", "15,00-" (nota de crédito) ou "(15,00)".
+    negativo = s.startswith("-") or s.endswith("-") or (s.startswith("(") and s.endswith(")"))
     s = s.strip("-()+")
     if not s or not re.fullmatch(r"[\d.,]+", s):
         return None
     if "," in s and "." in s:
         decimal_sep = "," if s.rfind(",") > s.rfind(".") else "."
-    elif "," in s or "." in s:
-        sep = "," if "," in s else "."
-        partes = s.split(sep)
-        decimal_sep = sep if len(partes) == 2 and 1 <= len(partes[1]) <= 2 else ""
+    elif "," in s:
+        # Uma vírgula só é decimal (BR/EU: "1,500" = 1,5 litro). Várias são milhar.
+        decimal_sep = "," if s.count(",") == 1 else ""
+    elif "." in s:
+        # Um ponto só é decimal com 1 ou 2 casas; "1.500" é milhar (formato BR).
+        partes = s.split(".")
+        decimal_sep = "." if len(partes) == 2 and 1 <= len(partes[1]) <= 2 else ""
     else:
         decimal_sep = ""
     milhar_sep = {",", "."} - {decimal_sep}
@@ -115,4 +119,5 @@ def normalizar_identificador(texto: str | None) -> str | None:
 def normalizar_iban(texto: str | None) -> str | None:
     if not texto:
         return None
-    return re.sub(r"\s", "", texto).upper()
+    # Só letras e dígitos: espaços, hífens e pontos de agrupamento saem.
+    return re.sub(r"[^0-9A-Za-z]", "", texto).upper() or None

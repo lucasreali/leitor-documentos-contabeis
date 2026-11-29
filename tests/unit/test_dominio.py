@@ -36,6 +36,11 @@ IBAN_CH_OK = "CH9300762011623852957"
         ("1.000", Decimal("1000")),
         ("12", Decimal("12")),
         ("-15,00", Decimal("-15.00")),
+        ("1.000,00-", Decimal("-1000.00")),
+        ("(15,00)", Decimal("-15.00")),
+        ("1,500", Decimal("1.500")),
+        ("5,899", Decimal("5.899")),
+        ("1.234.567", Decimal("1234567")),
         ("€ 99,90", Decimal("99.90")),
         ("abc", None),
         ("", None),
@@ -151,3 +156,11 @@ def test_item_com_conta_errada() -> None:
     ]
     motivos = validar(_doc(itens=itens, total=Decimal("20")), hoje=HOJE)
     assert any("quantidade x unitário" in m for m in motivos)
+
+
+def test_iban_com_hifen_e_normalizado_e_lixo_nao_quebra() -> None:
+    from leitor.domain.normalizacao import normalizar_iban
+
+    assert normalizar_iban("CH93-0076-2011-6238-5295-7") == IBAN_CH_OK
+    assert not iban_valido("CH93-0076-2011-6238-5295-7!")
+    assert not iban_valido("CH93 0076 2011 6238 5295 é")
