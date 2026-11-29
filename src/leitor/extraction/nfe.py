@@ -28,7 +28,7 @@ _IMPOSTOS = (
 )
 
 
-class NFeInvalida(ValueError):  # noqa: N818 - nome definido pelo contrato do módulo
+class NFeInvalida(ValueError):
     """XML que não é uma NF-e legível ou não tem os campos obrigatórios."""
 
 

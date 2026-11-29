@@ -79,7 +79,7 @@ def _resposta(doc: DocumentoSalvo, com_texto: bool = False) -> DocumentoResposta
     )
 
 
-class DocumentoRejeitado(Exception):  # noqa: N818 - nome de domínio
+class DocumentoRejeitado(Exception):
     """Documento rejeitado não volta para a fila por correção de campo."""
 
 

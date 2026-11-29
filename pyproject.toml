@@ -51,7 +51,8 @@ src = ["src", "tests", "eval", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PTH", "C4"]
-ignore = ["RUF001", "RUF002", "RUF003"]
+# N818: exceções com nome de domínio em português (NFeInvalida), sem sufixo Error.
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
 
 [tool.mypy]
 strict = true

@@ -28,7 +28,7 @@ _VALOR = re.compile(r"\d{1,9}(\.\d{1,2})?")
 _IBAN = re.compile(r"(CH|LI)\d{19}")
 
 
-class QRInvalido(ValueError):  # noqa: N818 - nome definido pelo contrato do módulo
+class QRInvalido(ValueError):
     """Payload que não é um Swiss QR Code 0200 válido."""
 
 
