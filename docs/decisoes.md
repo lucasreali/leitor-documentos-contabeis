@@ -77,9 +77,12 @@ simples que funciona.
 19. **Processamento síncrono na requisição.** O tempo vai de milissegundos (XML) a alguns segundos
     (OCR), conforme `eval/resultado.md`. Fila e worker seriam o próximo passo para volume real.
 20. **Correção manual por caminho com ponto** (`{"campos": {"emissor.identificador": "..."}}`).
-    O campo corrigido ganha origem `manual`, o documento é revalidado e a correção fica no
-    histórico com o status anterior. Motivos de confiança baixa somem depois da correção, porque
-    uma pessoa já conferiu.
+    O campo corrigido ganha origem `manual` (trocar um objeto inteiro atualiza a origem dos
+    subcampos), o documento é revalidado e a correção fica no histórico com o status anterior.
+    Avisos que só o pipeline gera (confiança baixa, total diferente do QR, falha do LLM, IBAN
+    citado e não lido) continuam até a pessoa mandar `"confirmar_avisos": true`. Valores com
+    casas decimais vão como string; número JSON é recusado para não passar por float. Documento
+    rejeitado não volta por correção (HTTP 409). Ajustado depois da revisão de código.
 21. **Origem por campo:** `xml`, `qr`, `llm` ou `manual`; `texto`/`ocr` quando o valor foi achado
     por regex direto no texto (hoje só o IBAN). A camada do texto (`texto`, `ocr`, `xml`) fica
     num campo próprio do documento (`camada_texto`).
@@ -97,3 +100,10 @@ simples que funciona.
     reportlab para os PDFs, pypdfium2 para "escanear" sem poppler na máquina, qrcode para o QR.
     Quatro documentos têm erro proposital (CPF com dígito errado e total que não bate, cada um em
     PDF com texto e na versão escaneada) para medir o roteamento para revisão.
+26. **Números:** uma vírgula sozinha é decimal ("1,500" = 1,5); um ponto sozinho só é decimal com 1
+    ou 2 casas ("1.500" = mil, como no Brasil); sinal no fim ("1.000,00-") conta como negativo.
+    Ajustado depois da revisão de código.
+27. **Limites de entrada:** upload até 15 MB, imagem até 50 milhões de pixels, PDF escaneado até
+    20 páginas renderizadas. Evita bomba de descompressão e OCR que ocupa a API por minutos.
+28. **CSV exportado neutraliza fórmulas** (`=`, `+`, `-`, `@` no início de campos de texto ganham
+    um apóstrofo), porque o CSV costuma ser aberto em planilha.
