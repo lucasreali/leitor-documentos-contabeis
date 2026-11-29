@@ -1,0 +1,44 @@
+{
+  "arquivo": "04_nfe.xml",
+  "categoria": "nfe_xml",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "nfe",
+    "numero": "6149",
+    "emissor": {
+      "nome": "Distribuidora Vale do Ipê Comércio Ltda",
+      "identificador": "30.172.036/0001-13"
+    },
+    "destinatario": {
+      "nome": "João Inventado Pereira",
+      "identificador": "490.939.057-08"
+    },
+    "data_emissao": "2026-01-19",
+    "data_vencimento": null,
+    "itens": [
+      {
+        "descricao": "Caixa organizadora plástica 40 L",
+        "quantidade": "6",
+        "valor_unitario": "43.87",
+        "valor_total": "263.22"
+      },
+      {
+        "descricao": "Tinta acrílica branca 18 L",
+        "quantidade": "12",
+        "valor_unitario": "402.55",
+        "valor_total": "4830.60"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "ICMS",
+        "valor": "916.89"
+      }
+    ],
+    "total": "5093.82",
+    "moeda": "BRL",
+    "iban": null,
+    "referencia": null
+  }
+}

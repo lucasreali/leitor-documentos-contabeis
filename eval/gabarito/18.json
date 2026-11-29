@@ -1,0 +1,50 @@
+{
+  "arquivo": "18_qrbill_facture_eur.pdf",
+  "categoria": "qr_bill",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "fatura_qr",
+    "numero": "FA-2026-0604",
+    "emissor": {
+      "nome": "Fiduciaire La Vigne SA",
+      "identificador": "CHE-642.246.260"
+    },
+    "destinatario": {
+      "nome": "Boulangerie du Coin Sàrl",
+      "identificador": null
+    },
+    "data_emissao": "2026-02-23",
+    "data_vencimento": "2026-03-25",
+    "itens": [
+      {
+        "descricao": "Installation réseau (forfait)",
+        "quantidade": "3",
+        "valor_unitario": "913.47",
+        "valor_total": "2740.41"
+      },
+      {
+        "descricao": "Maintenance informatique (h)",
+        "quantidade": "1.5",
+        "valor_unitario": "161.00",
+        "valor_total": "241.500"
+      },
+      {
+        "descricao": "Abonnement logiciel comptable",
+        "quantidade": "5",
+        "valor_unitario": "338.92",
+        "valor_total": "1694.60"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "TVA",
+        "valor": "378.80"
+      }
+    ],
+    "total": "5055.310",
+    "moeda": "EUR",
+    "iban": "CH8203121144293328798",
+    "referencia": null
+  }
+}

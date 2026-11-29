@@ -1,0 +1,38 @@
+{
+  "arquivo": "01_nfe.xml",
+  "categoria": "nfe_xml",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "nfe",
+    "numero": "1680",
+    "emissor": {
+      "nome": "Ferragens Horizonte Azul Ltda",
+      "identificador": "06.420.642/0001-26"
+    },
+    "destinatario": {
+      "nome": "Construtora Pedra Lisa S.A.",
+      "identificador": "88.169.099/0001-09"
+    },
+    "data_emissao": "2026-08-12",
+    "data_vencimento": "2026-09-09",
+    "itens": [
+      {
+        "descricao": "Fita isolante 19 mm x 20 m",
+        "quantidade": "3",
+        "valor_unitario": "8.66",
+        "valor_total": "25.98"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "ICMS",
+        "valor": "4.68"
+      }
+    ],
+    "total": "25.98",
+    "moeda": "BRL",
+    "iban": null,
+    "referencia": null
+  }
+}

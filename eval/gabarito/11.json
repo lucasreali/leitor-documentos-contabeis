@@ -1,0 +1,50 @@
+{
+  "arquivo": "11_nfse_servico_scan.pdf",
+  "categoria": "pdf_escaneado",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "nota_fiscal",
+    "numero": "5847",
+    "emissor": {
+      "nome": "Codex Imaginário Tecnologia Ltda",
+      "identificador": "63.990.082/0001-89"
+    },
+    "destinatario": {
+      "nome": "Escritório Contábil Balanço Certo Ltda",
+      "identificador": "65.916.444/0001-17"
+    },
+    "data_emissao": "2026-04-02",
+    "data_vencimento": "2026-04-17",
+    "itens": [
+      {
+        "descricao": "Consultoria em processos contábeis (horas)",
+        "quantidade": "1",
+        "valor_unitario": "258.00",
+        "valor_total": "258.00"
+      },
+      {
+        "descricao": "Treinamento de equipe (horas)",
+        "quantidade": "4.5",
+        "valor_unitario": "95.00",
+        "valor_total": "427.500"
+      },
+      {
+        "descricao": "Suporte técnico mensal",
+        "quantidade": "10",
+        "valor_unitario": "1228.68",
+        "valor_total": "12286.80"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "ISS",
+        "valor": "648.62"
+      }
+    ],
+    "total": "12972.300",
+    "moeda": "BRL",
+    "iban": null,
+    "referencia": null
+  }
+}

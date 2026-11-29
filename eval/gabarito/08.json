@@ -1,0 +1,50 @@
+{
+  "arquivo": "08_rechnung_chf.pdf",
+  "categoria": "pdf_texto",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "fatura",
+    "numero": "RE-2026-0966",
+    "emissor": {
+      "nome": "Bergblick Informatik AG",
+      "identificador": "CHE-757.263.730"
+    },
+    "destinatario": {
+      "nome": "Schreinerei Holzwurm GmbH",
+      "identificador": "CHE-449.474.950"
+    },
+    "data_emissao": "2026-11-02",
+    "data_vencimento": "2026-12-02",
+    "itens": [
+      {
+        "descricao": "Wartung Server (Std.)",
+        "quantidade": "4.5",
+        "valor_unitario": "178.00",
+        "valor_total": "801.000"
+      },
+      {
+        "descricao": "Schulung Mitarbeitende (Std.)",
+        "quantidade": "3",
+        "valor_unitario": "124.00",
+        "valor_total": "372.00"
+      },
+      {
+        "descricao": "Beratung Buchhaltung (Std.)",
+        "quantidade": "8",
+        "valor_unitario": "199.00",
+        "valor_total": "1592.00"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "MWST",
+        "valor": "223.97"
+      }
+    ],
+    "total": "2988.970",
+    "moeda": "CHF",
+    "iban": "CH7184235406550669106",
+    "referencia": null
+  }
+}

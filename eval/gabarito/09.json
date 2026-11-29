@@ -1,0 +1,50 @@
+{
+  "arquivo": "09_facture_chf.pdf",
+  "categoria": "pdf_texto",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "fatura",
+    "numero": "FA-2026-0996",
+    "emissor": {
+      "nome": "Atelier Numérique du Lac Sàrl",
+      "identificador": "CHE-868.523.597"
+    },
+    "destinatario": {
+      "nome": "Fiduciaire La Vigne SA",
+      "identificador": "CHE-642.246.260"
+    },
+    "data_emissao": "2026-10-09",
+    "data_vencimento": "2026-11-08",
+    "itens": [
+      {
+        "descricao": "Installation réseau (forfait)",
+        "quantidade": "11",
+        "valor_unitario": "1062.96",
+        "valor_total": "11692.56"
+      },
+      {
+        "descricao": "Maintenance informatique (h)",
+        "quantidade": "7.5",
+        "valor_unitario": "155.00",
+        "valor_total": "1162.500"
+      },
+      {
+        "descricao": "Abonnement logiciel comptable",
+        "quantidade": "12",
+        "valor_unitario": "425.98",
+        "valor_total": "5111.76"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "TVA",
+        "valor": "1455.31"
+      }
+    ],
+    "total": "19422.130",
+    "moeda": "CHF",
+    "iban": "CH7783966854227472528",
+    "referencia": null
+  }
+}

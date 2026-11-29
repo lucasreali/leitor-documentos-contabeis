@@ -1,0 +1,50 @@
+{
+  "arquivo": "02_nfe.xml",
+  "categoria": "nfe_xml",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "nfe",
+    "numero": "3672",
+    "emissor": {
+      "nome": "Distribuidora Vale do Ipê Comércio Ltda",
+      "identificador": "30.172.036/0001-13"
+    },
+    "destinatario": {
+      "nome": "Maria Fictícia dos Santos",
+      "identificador": "600.968.078-65"
+    },
+    "data_emissao": "2026-10-23",
+    "data_vencimento": null,
+    "itens": [
+      {
+        "descricao": "Luva de proteção nitrílica (par)",
+        "quantidade": "8",
+        "valor_unitario": "10.55",
+        "valor_total": "84.40"
+      },
+      {
+        "descricao": "Cabo flexível 2,5 mm² (rolo 100 m)",
+        "quantidade": "10",
+        "valor_unitario": "180.93",
+        "valor_total": "1809.30"
+      },
+      {
+        "descricao": "Parafuso sextavado M8 x 40 (cx 100)",
+        "quantidade": "8",
+        "valor_unitario": "58.60",
+        "valor_total": "468.80"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "ICMS",
+        "valor": "425.24"
+      }
+    ],
+    "total": "2362.50",
+    "moeda": "BRL",
+    "iban": null,
+    "referencia": null
+  }
+}
