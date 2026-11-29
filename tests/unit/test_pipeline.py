@@ -258,3 +258,17 @@ def test_converter_llm_aponta_campos_ilegiveis() -> None:
     assert dados.total is None
     assert any("data_emissao ilegível" in m for m in motivos)
     assert any("total ilegível" in m for m in motivos)
+
+
+def test_iban_mencionado_mas_ilegivel_vai_para_revisao() -> None:
+    texto = TEXTO_FATURA + " IBAN: CHO3 8587 7240 6722 7406 9"  # O no lugar de 0 (erro de OCR)
+    pipeline, _ = montar(texto_pdf=[texto])
+    r = pipeline.processar(PDF_FALSO)
+    assert r.dados.iban is None
+    assert r.status == Status.REVISAO
+    assert any("menciona IBAN" in m for m in r.motivos_revisao)
+
+
+def test_nome_perde_artefatos_de_ocr() -> None:
+    dados, _ = converter_llm(extracao_ok(emissor=ParteLLM(nome="Nordlicht Software AG |")))
+    assert dados.emissor.nome == "Nordlicht Software AG"

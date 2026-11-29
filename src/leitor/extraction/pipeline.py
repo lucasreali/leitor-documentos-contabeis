@@ -182,6 +182,8 @@ class Pipeline:
             if achado:
                 dados.iban = achado
                 origens["iban"] = origem_texto
+            elif re.search(r"\bIBAN\b", leitura.texto, re.IGNORECASE):
+                motivos.append("o texto menciona IBAN, mas nenhum IBAN válido foi lido")
 
         motivos += validar(dados, hoje=self.hoje)
         if leitura.confianca_ocr is not None and leitura.confianca_ocr < self.limiar_confianca_ocr:
@@ -336,7 +338,8 @@ def _campos_preenchidos(dados: DadosDocumento) -> list[str]:
 def _limpar(texto: str | None) -> str | None:
     if texto is None:
         return None
-    limpo = " ".join(texto.split())
+    # Remove artefatos comuns de OCR nas pontas (barras de coluna, pontuação solta).
+    limpo = " ".join(texto.split()).strip(" |:;,")
     return limpo or None
 
 
