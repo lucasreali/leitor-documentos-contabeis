@@ -107,3 +107,21 @@ simples que funciona.
     20 páginas renderizadas. Evita bomba de descompressão e OCR que ocupa a API por minutos.
 28. **CSV exportado neutraliza fórmulas** (`=`, `+`, `-`, `@` no início de campos de texto ganham
     um apóstrofo), porque o CSV costuma ser aberto em planilha.
+29. **Modelo da avaliação real: `gemini-2.5-flash`, sem troca.** A página oficial de limites
+    (aistudio.google.com/docs/rate-limits, consultada em 29/11/2026; ai.google.dev redireciona
+    para ela) não publica a tabela do nível gratuito por modelo: diz que os limites "can be viewed
+    in Google AI Studio", no painel de cada projeto. A fonte verificável foi a resposta 429 da
+    própria API, que informou `GenerateRequestsPerDayPerProjectPerModel-FreeTier` com
+    `quotaValue: 20` para o `gemini-2.5-flash`, renovando à meia-noite do Pacífico. A avaliação
+    faz 16 chamadas (as 4 NF-e não passam pelo LLM), então o modelo comporta a avaliação num dia
+    com a cota livre. Trocar para um modelo "lite" mediria um modelo mais fraco.
+30. **Cache das respostas do LLM por hash** de modelo + versão do prompt + texto enviado
+    (`eval/cache_llm`, versionado no repositório). Repetir a avaliação não gasta cota, e uma
+    execução interrompida por cota continua de onde parou. Só respostas bem-sucedidas entram. O
+    tempo dos documentos respondidos pelo cache fica fora da mediana de tempo.
+31. **Falha transitória do LLM não é erro de extração.** Na avaliação, 429, 5xx, timeout e erro de
+    rede marcam o documento como "não avaliado", fora de todas as contas, e o relatório mostra
+    quantos foram avaliados de fato. Quando a cota diária acaba, as chamadas seguintes falham na
+    hora, sem ir à rede. Na API o comportamento continua o mesmo: falha do LLM manda o documento
+    para revisão.
+32. **Job do Gemini no CI só por `workflow_dispatch`.** Rodar em todo push gastaria a cota diária.
