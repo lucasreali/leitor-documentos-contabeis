@@ -93,6 +93,7 @@ class Linha:
     camada: str | None
     motivo_esperado: str | None = None
     nao_avaliado: str | None = None  # falha transitória do LLM (429, rede): fica fora das contas
+    erro_llm: str | None = None  # falha não transitória do LLM: conta como erro e falha a execução
     do_cache: bool = False  # resposta do LLM veio do cache: o tempo não inclui o LLM
     acertos: dict[str, bool] = field(default_factory=dict)
     motivos: list[str] = field(default_factory=list)
@@ -117,6 +118,7 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
         esperado = DadosDocumento.model_validate(gabarito["dados"])
         conteudo = (RAIZ / "documentos" / gabarito["arquivo"]).read_bytes()
         registrador.falhas.clear()
+        registrador.erros.clear()
         acertos_cache_antes = cache.acertos if cache else 0
         inicio = time.perf_counter()
         r = pipeline.processar(conteudo)
@@ -133,6 +135,7 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
             motivos=r.motivos_revisao,
             motivo_esperado=gabarito.get("motivo_revisao"),
             nao_avaliado=registrador.falhas[-1] if registrador.falhas else None,
+            erro_llm=registrador.erros[-1] if registrador.erros else None,
             do_cache=bool(cache and cache.acertos > acertos_cache_antes),
         )
         for c in CAMPOS:
@@ -331,6 +334,11 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"gravado em {saida}")
+    com_erro = [linha.id for linha in linhas if linha.erro_llm]
+    if com_erro:
+        print(f"falha não transitória do LLM (configuração?) em: {', '.join(com_erro)}")
+        if args.exigir_completa:
+            raise SystemExit(3)
     faltando = [linha.id for linha in linhas if linha.nao_avaliado]
     if faltando:
         print(f"não avaliados: {', '.join(faltando)}")

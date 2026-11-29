@@ -74,3 +74,4 @@ def test_erro_nao_transitorio_nao_e_registrado() -> None:
     with pytest.raises(ErroAPI):
         registrador.extrair("a")
     assert registrador.falhas == []
+    assert registrador.erros == ["ErroAPI: pedido inválido"]

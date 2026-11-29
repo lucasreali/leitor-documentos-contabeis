@@ -77,7 +77,8 @@ class LLMRegistrandoFalhas:
     """Guarda a última falha transitória e para de chamar a API quando a cota do dia acaba."""
 
     interno: LLMPort
-    falhas: list[str] = field(default_factory=list)
+    falhas: list[str] = field(default_factory=list)  # transitórias: documento não avaliado
+    erros: list[str] = field(default_factory=list)  # não transitórias: modelo errado, 4xx...
     esgotada: bool = False
 
     def extrair(self, texto: str) -> ExtracaoLLM:
@@ -90,6 +91,9 @@ class LLMRegistrandoFalhas:
         except Exception as e:
             if cota_diaria(e):
                 self.esgotada = True
+            resumo = f"{type(e).__name__}: {str(e)[:160]}"
             if falha_transitoria(e):
-                self.falhas.append(f"{type(e).__name__}: {str(e)[:160]}")
+                self.falhas.append(resumo)
+            else:
+                self.erros.append(resumo)
             raise
