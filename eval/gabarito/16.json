@@ -1,0 +1,50 @@
+{
+  "arquivo": "16_invoice_eur_scan.pdf",
+  "categoria": "pdf_escaneado",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "fatura",
+    "numero": "INV-2026-0401",
+    "emissor": {
+      "nome": "Nordlicht Software AG",
+      "identificador": "CHE-761.204.647"
+    },
+    "destinatario": {
+      "nome": "Helvetic Sample Trading AG",
+      "identificador": "CHE-979.954.499"
+    },
+    "data_emissao": "2026-09-18",
+    "data_vencimento": "2026-10-18",
+    "itens": [
+      {
+        "descricao": "Cloud hosting (monthly)",
+        "quantidade": "4",
+        "valor_unitario": "170.38",
+        "valor_total": "681.52"
+      },
+      {
+        "descricao": "Support plan - premium",
+        "quantidade": "7",
+        "valor_unitario": "996.14",
+        "valor_total": "6972.98"
+      },
+      {
+        "descricao": "Technical documentation (hours)",
+        "quantidade": "1",
+        "valor_unitario": "103.00",
+        "valor_total": "103.00"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "VAT",
+        "valor": "628.36"
+      }
+    ],
+    "total": "8385.86",
+    "moeda": "EUR",
+    "iban": "CH0385877240672274069",
+    "referencia": null
+  }
+}

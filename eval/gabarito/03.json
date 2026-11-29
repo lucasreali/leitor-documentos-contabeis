@@ -1,0 +1,62 @@
+{
+  "arquivo": "03_nfe.xml",
+  "categoria": "nfe_xml",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "nfe",
+    "numero": "8521",
+    "emissor": {
+      "nome": "Ferragens Horizonte Azul Ltda",
+      "identificador": "06.420.642/0001-26"
+    },
+    "destinatario": {
+      "nome": "Panificadora Trigo de Ouro ME",
+      "identificador": "90.397.037/0001-98"
+    },
+    "data_emissao": "2026-03-16",
+    "data_vencimento": "2026-04-15",
+    "itens": [
+      {
+        "descricao": "Fita isolante 19 mm x 20 m",
+        "quantidade": "10",
+        "valor_unitario": "11.88",
+        "valor_total": "118.80"
+      },
+      {
+        "descricao": "Luva de proteção nitrílica (par)",
+        "quantidade": "12",
+        "valor_unitario": "6.83",
+        "valor_total": "81.96"
+      },
+      {
+        "descricao": "Tinta acrílica branca 18 L",
+        "quantidade": "4",
+        "valor_unitario": "372.16",
+        "valor_total": "1488.64"
+      },
+      {
+        "descricao": "Furadeira de impacto 650 W",
+        "quantidade": "7",
+        "valor_unitario": "390.57",
+        "valor_total": "2733.99"
+      },
+      {
+        "descricao": "Disjuntor bipolar 32 A",
+        "quantidade": "5",
+        "valor_unitario": "73.92",
+        "valor_total": "369.60"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "ICMS",
+        "valor": "862.74"
+      }
+    ],
+    "total": "4792.99",
+    "moeda": "BRL",
+    "iban": null,
+    "referencia": null
+  }
+}

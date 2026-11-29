@@ -1,0 +1,165 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe35260130172036000113550010000061491294082411" versao="4.00">
+      <ide>
+        <cUF>35</cUF>
+        <cNF>29408241</cNF>
+        <natOp>Venda de mercadoria</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>6149</nNF>
+        <dhEmi>2026-01-19T13:38:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+        <idDest>1</idDest>
+        <cMunFG>3550308</cMunFG>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>1</cDV>
+        <tpAmb>2</tpAmb>
+        <finNFe>1</finNFe>
+        <indFinal>1</indFinal>
+        <indPres>1</indPres>
+        <procEmi>0</procEmi>
+        <verProc>GeradorFicticio 1.0</verProc>
+      </ide>
+      <emit>
+        <CNPJ>30172036000113</CNPJ>
+        <xNome>Distribuidora Vale do Ipê Comércio Ltda</xNome>
+        <enderEmit>
+          <xLgr>Avenida Exemplo Norte</xLgr>
+          <nro>1350</nro>
+          <xBairro>Vila Inventada</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>São Paulo</xMun>
+          <UF>SP</UF>
+          <CEP>02145010</CEP>
+          <cPais>1058</cPais>
+          <xPais>BRASIL</xPais>
+        </enderEmit>
+        <IE>730377211136</IE>
+        <CRT>3</CRT>
+      </emit>
+      <dest>
+        <CPF>49093905708</CPF>
+        <xNome>João Inventado Pereira</xNome>
+        <enderDest>
+          <xLgr>Alameda dos Testes</xLgr>
+          <nro>9</nro>
+          <xBairro>Moema</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>São Paulo</xMun>
+          <UF>SP</UF>
+          <CEP>04077000</CEP>
+          <cPais>1058</cPais>
+          <xPais>BRASIL</xPais>
+        </enderDest>
+        <indIEDest>9</indIEDest>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>87462</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>Caixa organizadora plástica 40 L</xProd>
+          <NCM>42508311</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>6.0000</qCom>
+          <vUnCom>43.8700000000</vUnCom>
+          <vProd>263.22</vProd>
+          <cEANTrib>SEM GTIN</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>6.0000</qTrib>
+          <vUnTrib>43.8700000000</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+        <imposto>
+          <ICMS>
+            <ICMS00>
+              <orig>0</orig>
+              <CST>00</CST>
+              <modBC>3</modBC>
+              <vBC>263.22</vBC>
+              <pICMS>18.00</pICMS>
+              <vICMS>47.38</vICMS>
+            </ICMS00>
+          </ICMS>
+        </imposto>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>4599</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>Tinta acrílica branca 18 L</xProd>
+          <NCM>77358462</NCM>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>12.0000</qCom>
+          <vUnCom>402.5500000000</vUnCom>
+          <vProd>4830.60</vProd>
+          <cEANTrib>SEM GTIN</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>12.0000</qTrib>
+          <vUnTrib>402.5500000000</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+        <imposto>
+          <ICMS>
+            <ICMS00>
+              <orig>0</orig>
+              <CST>00</CST>
+              <modBC>3</modBC>
+              <vBC>4830.60</vBC>
+              <pICMS>18.00</pICMS>
+              <vICMS>869.51</vICMS>
+            </ICMS00>
+          </ICMS>
+        </imposto>
+      </det>
+      <total>
+        <ICMSTot>
+          <vBC>5093.82</vBC>
+          <vICMS>916.89</vICMS>
+          <vICMSDeson>0.00</vICMSDeson>
+          <vFCP>0.00</vFCP>
+          <vBCST>0.00</vBCST>
+          <vST>0.00</vST>
+          <vFCPST>0.00</vFCPST>
+          <vFCPSTRet>0.00</vFCPSTRet>
+          <vProd>5093.82</vProd>
+          <vFrete>0.00</vFrete>
+          <vSeg>0.00</vSeg>
+          <vDesc>0.00</vDesc>
+          <vII>0.00</vII>
+          <vIPI>0.00</vIPI>
+          <vIPIDevol>0.00</vIPIDevol>
+          <vPIS>0.00</vPIS>
+          <vCOFINS>0.00</vCOFINS>
+          <vOutro>0.00</vOutro>
+          <vNF>5093.82</vNF>
+        </ICMSTot>
+      </total>
+      <transp>
+        <modFrete>9</modFrete>
+      </transp>
+      <pag>
+        <detPag>
+          <tPag>17</tPag>
+          <vPag>5093.82</vPag>
+        </detPag>
+      </pag>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>2</tpAmb>
+      <verAplic>SP_NFE_FICTICIO</verAplic>
+      <chNFe>35260130172036000113550010000061491294082411</chNFe>
+      <dhRecbto>2026-01-19T13:38:07-03:00</dhRecbto>
+      <nProt>135208605308946</nProt>
+      <digVal>RklDVElDSU8gLSBTRU0gQVNTSU5BVFVSQQ==</digVal>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>

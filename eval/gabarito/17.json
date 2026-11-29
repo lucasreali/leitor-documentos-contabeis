@@ -1,0 +1,50 @@
+{
+  "arquivo": "17_qrbill_rechnung_chf.pdf",
+  "categoria": "qr_bill",
+  "espera_revisao": false,
+  "motivo_revisao": null,
+  "dados": {
+    "tipo_documento": "fatura_qr",
+    "numero": "RE-2026-0426",
+    "emissor": {
+      "nome": "Seeufer Treuhand GmbH",
+      "identificador": "CHE-533.807.584"
+    },
+    "destinatario": {
+      "nome": "Alpenrose Bürobedarf AG",
+      "identificador": "CHE-995.240.576"
+    },
+    "data_emissao": "2026-05-08",
+    "data_vencimento": "2026-06-07",
+    "itens": [
+      {
+        "descricao": "Schulung Mitarbeitende (Std.)",
+        "quantidade": "3",
+        "valor_unitario": "124.00",
+        "valor_total": "372.00"
+      },
+      {
+        "descricao": "Beratung Buchhaltung (Std.)",
+        "quantidade": "7",
+        "valor_unitario": "201.00",
+        "valor_total": "1407.00"
+      },
+      {
+        "descricao": "Druckerpatrone schwarz",
+        "quantidade": "5",
+        "valor_unitario": "37.81",
+        "valor_total": "189.05"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "MWST",
+        "valor": "159.41"
+      }
+    ],
+    "total": "2127.46",
+    "moeda": "CHF",
+    "iban": "CH7903362862000794904",
+    "referencia": "RF42353452754796"
+  }
+}
