@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Lint e tipos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  testes:
+    name: Testes unitários e PostgreSQL (Testcontainers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Unitários (sem rede, sem chave, sem Tesseract)
+        run: uv run pytest --cov=leitor --cov-report=term
+      - name: Integração com PostgreSQL real
+        run: uv run pytest -m integration
+
+  tesseract:
+    name: Tesseract real no container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build api
+      - name: Teste do Tesseract e do poppler
+        run: docker compose run --rm --no-deps api pytest -m tesseract
+      - name: Avaliação com o LLM falso (fumaça)
+        run: docker compose run --rm --no-deps api python -m eval.avaliar --llm heuristico
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avaliacao-llm-falso
+          path: eval/resultado.*
+
+  avaliacao-gemini:
+    name: Avaliação com o Gemini (só com o secret GEMINI_API_KEY)
+    runs-on: ubuntu-latest
+    needs: [testes, tesseract]
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Verificar se a chave existe
+        id: chave
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then echo "tem=sim" >> "$GITHUB_OUTPUT";
+          else echo "tem=nao" >> "$GITHUB_OUTPUT"; echo "Sem GEMINI_API_KEY: avaliação real pulada."; fi
+      - uses: actions/checkout@v4
+        if: steps.chave.outputs.tem == 'sim'
+      - if: steps.chave.outputs.tem == 'sim'
+        run: docker compose build api
+      - name: Avaliação com o Gemini
+        if: steps.chave.outputs.tem == 'sim'
+        run: >-
+          docker compose run --rm --no-deps -e GEMINI_API_KEY api
+          python -m eval.avaliar --llm gemini --saida eval/resultado_gemini.md
+      - uses: actions/upload-artifact@v4
+        if: steps.chave.outputs.tem == 'sim'
+        with:
+          name: avaliacao-gemini
+          path: eval/resultado_gemini.*
