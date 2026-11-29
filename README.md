@@ -216,9 +216,9 @@ O projeto foi construído com o Claude Code numa única sessão, com agentes de 
   só de leitura, sem receber as conclusões da sessão principal; ela confirmou 11 defeitos, entre eles: uma correção manual em outro campo apagava o aviso
   de "total diferente do QR" e aprovava o documento; "1,500" virava 1500; "1.000,00-" perdia o
   sinal; IBAN com hífen derrubava a API com HTTP 500; NF-e com BOM era rejeitada; referências QRR
-  e SCOR não tinham o dígito conferido; o CSV aceitava fórmulas de planilha. Cada um virou commit
-  de correção com teste. Dois ficaram como limitação documentada, porque só causam revisão
-  desnecessária (desconto e frete na NF-e, CNPJ alfanumérico). A revisão também apontou que a
+  e SCOR não tinham o dígito conferido; o CSV aceitava fórmulas de planilha. Dez viraram commit
+  de correção com teste. O décimo primeiro ficou como limitação documentada, porque só causa
+  revisão desnecessária (desconto e frete na NF-e e CNPJ alfanumérico). A revisão também apontou que a
   avaliação contava acerto de item sem olhar a descrição e contava "erro detectado" sem conferir
   o motivo; as duas regras ficaram mais rígidas antes da execução final.
 - **A avaliação corrigiu o código.** A primeira execução real mostrou dois problemas que os testes

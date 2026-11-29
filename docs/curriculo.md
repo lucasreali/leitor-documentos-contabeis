@@ -1,0 +1,5 @@
+# Bullets para o currículo
+
+- Desenvolvi em Python (FastAPI, PostgreSQL, Docker) uma API que lê NF-e, notas fiscais, recibos e faturas suíças com QR-bill em camadas (parser de XML, texto do PDF, OCR com Tesseract, leitura do QR e LLM com saída estruturada), acertando 93,8% dos campos (227 de 242) em 20 documentos fictícios na avaliação com extrator por regras no lugar do LLM.
+- Implementei validações determinísticas (dígito verificador de CNPJ, CPF e UID suíço, IBAN, soma dos itens, datas e moeda) e uma fila de revisão humana com o motivo de cada pendência, que detectaram os 4 erros propositais do conjunto e não aprovaram automaticamente nenhum documento com campo errado.
+- Orientei agentes de código (Claude Code) em git worktrees paralelos, com regras em CLAUDE.md, 129 testes (unitários, integração com PostgreSQL via Testcontainers e Tesseract real no container) e CI no GitHub Actions; uma revisão por agente independente apontou 11 defeitos, dos quais 10 foram corrigidos com teste antes da avaliação final.
