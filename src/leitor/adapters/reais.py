@@ -32,7 +32,7 @@ class RenderizadorPdf2Image:
 class OCRTesseract:
     """Tesseract com por+deu+fra+eng, após cinza, correção de inclinação e binarização."""
 
-    def __init__(self, idiomas: str = "por+deu+fra+eng", psm: int = 6) -> None:
+    def __init__(self, idiomas: str = "por+deu+fra+eng", psm: int = 4) -> None:
         self.idiomas = idiomas
         self.config = f"--oem 1 --psm {psm}"
 
