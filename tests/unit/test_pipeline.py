@@ -272,3 +272,18 @@ def test_iban_mencionado_mas_ilegivel_vai_para_revisao() -> None:
 def test_nome_perde_artefatos_de_ocr() -> None:
     dados, _ = converter_llm(extracao_ok(emissor=ParteLLM(nome="Nordlicht Software AG |")))
     assert dados.emissor.nome == "Nordlicht Software AG"
+
+
+def test_nfe_com_bom_utf8_e_lida() -> None:
+    pipeline, _ = montar()
+    r = pipeline.processar(b"\xef\xbb\xbf" + NFE)
+    assert r.status == Status.EXTRAIDO, r.motivos_revisao
+
+
+def test_imagem_gigante_e_rejeitada_sem_estourar() -> None:
+    buf = io.BytesIO()
+    Image.new("1", (8000, 8000)).save(buf, "PNG")  # 64 milhões de pixels, poucos KB
+    pipeline, _ = montar()
+    r = pipeline.processar(buf.getvalue())
+    assert r.status == Status.REJEITADO
+    assert "pixels" in r.motivos_revisao[0]

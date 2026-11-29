@@ -34,7 +34,7 @@ class NFeInvalida(ValueError):  # noqa: N818 - nome definido pelo contrato do m�
 
 def eh_nfe(conteudo: bytes) -> bool:
     """Detecção barata: parece XML e contém `infNFe`. Não valida a estrutura."""
-    inicio = conteudo.lstrip()[:1]
+    inicio = conteudo.removeprefix(b"\xef\xbb\xbf").lstrip()[:1]
     return inicio == b"<" and b"infNFe" in conteudo
 
 

@@ -22,11 +22,13 @@ class TextoPdfplumber:
 
 
 class RenderizadorPdf2Image:
-    def __init__(self, dpi: int = 300) -> None:
+    def __init__(self, dpi: int = 300, max_paginas: int = 20) -> None:
         self.dpi = dpi
+        self.max_paginas = max_paginas
 
     def renderizar(self, pdf: bytes) -> list[Image.Image]:
-        return list(convert_from_bytes(pdf, dpi=self.dpi))
+        # Limite de páginas: um PDF enorme não pode ocupar a API por minutos.
+        return list(convert_from_bytes(pdf, dpi=self.dpi, last_page=self.max_paginas))
 
 
 class OCRTesseract:

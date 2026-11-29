@@ -43,7 +43,11 @@ from leitor.extraction.nfe import NFeInvalida, eh_nfe, ler_nfe
 from leitor.extraction.swiss_qr import QRInvalido, eh_swiss_qr, parse_swiss_qr, qr_para_dados
 from leitor.ports import LeitorQRPort, LLMPort, OCRPort, RenderizadorPDFPort, TextoPDFPort
 
-Formato = Literal["xml", "pdf", "imagem", "desconhecido"]
+Formato = Literal["xml", "pdf", "imagem", "grande", "desconhecido"]
+
+# Acima disso a imagem é recusada: evita "bombas" de descompressão e OCR de horas.
+MAX_PIXELS = 50_000_000
+_BOM = b"\xef\xbb\xbf"
 
 # Indícios de que um PDF com texto tem a seção de pagamento do QR-bill.
 _MARCAS_QR_BILL = re.compile(
@@ -54,15 +58,19 @@ _IBAN_NO_TEXTO = re.compile(r"\b([A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0
 
 
 def detectar_formato(conteudo: bytes) -> Formato:
-    inicio = conteudo[:1024].lstrip()
+    inicio = conteudo[:1024].removeprefix(_BOM).lstrip()
     if inicio.startswith(b"%PDF"):
         return "pdf"
     if inicio.startswith(b"<"):
         return "xml"
     try:
         with Image.open(io.BytesIO(conteudo)) as img:
+            if img.width * img.height > MAX_PIXELS:
+                return "grande"
             img.verify()
         return "imagem"
+    except Image.DecompressionBombError:
+        return "grande"
     except (UnidentifiedImageError, OSError, ValueError):
         return "desconhecido"
 
@@ -92,6 +100,8 @@ class Pipeline:
         formato = detectar_formato(conteudo)
         if formato == "xml":
             return self._processar_xml(conteudo)
+        if formato == "grande":
+            return _rejeitado(f"imagem acima de {MAX_PIXELS:,} pixels".replace(",", "."))
         if formato == "desconhecido":
             return _rejeitado("formato não suportado (esperado XML, PDF, JPG ou PNG)")
 
