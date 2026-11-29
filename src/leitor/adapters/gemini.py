@@ -9,6 +9,9 @@ from google.genai import errors, types
 
 from leitor.domain.llm_schema import ExtracaoLLM
 
+# Mude a versão quando mudar o prompt ou o esquema: invalida o cache da avaliação.
+VERSAO_PROMPT = "1"
+
 PROMPT = """Você transcreve dados de documentos contábeis (Brasil e Suíça) para JSON.
 
 Regras:
@@ -53,7 +56,9 @@ class LLMGemini:
                 break
             except errors.APIError as erro:
                 # 429 (cota gratuita) e 5xx: espera e tenta de novo.
-                if tentativa == self.tentativas or erro.code not in {429, 500, 503}:
+                # Cota diária esgotada não volta em segundos: falha logo.
+                diaria = erro.code == 429 and "PerDay" in str(erro)
+                if tentativa == self.tentativas or diaria or erro.code not in {429, 500, 503}:
                     raise
                 time.sleep(espera)
                 espera *= 2
