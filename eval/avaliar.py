@@ -65,8 +65,8 @@ def _norm(v: Any) -> Any:
 def igual(campo: str, esperado: Any, obtido: Any) -> bool:
     if campo == "itens":
         return len(esperado) == len(obtido) and all(
-            (e.quantidade, e.valor_unitario, e.valor_total)
-            == (o.quantidade, o.valor_unitario, o.valor_total)
+            (_norm(e.descricao), e.quantidade, e.valor_unitario, e.valor_total)
+            == (_norm(o.descricao), o.quantidade, o.valor_unitario, o.valor_total)
             for e, o in zip(esperado, obtido, strict=True)
         )
     if campo == "impostos":
@@ -90,6 +90,7 @@ class Linha:
     paginas: int
     segundos: float
     camada: str | None
+    motivo_esperado: str | None = None
     acertos: dict[str, bool] = field(default_factory=dict)
     motivos: list[str] = field(default_factory=list)
 
@@ -116,6 +117,7 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
             segundos=segundos,
             camada=r.camada_texto.value if r.camada_texto else None,
             motivos=r.motivos_revisao,
+            motivo_esperado=gabarito.get("motivo_revisao"),
         )
         for c in CAMPOS:
             e, o = _valor(esperado, c), _valor(r.dados, c)
@@ -128,6 +130,18 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
             f"{sum(linha.acertos.values())}/{len(linha.acertos)} campos"
         )
     return linhas, config
+
+
+def _detectou(linha: Linha) -> bool:
+    """O erro proposital só conta como detectado se o motivo certo aparece."""
+    esperado = (linha.motivo_esperado or "").lower()
+    if "cpf" in esperado or "cnpj" in esperado:
+        chave = "identificador do emissor inválido"
+    elif "soma" in esperado:
+        chave = "soma dos itens"
+    else:
+        return linha.status != Status.EXTRAIDO.value
+    return any(chave in m for m in linha.motivos)
 
 
 def _pct(acertos: int, total: int) -> str:
@@ -171,9 +185,9 @@ def relatorio(linhas: list[Linha], config: Config) -> str:
         f"- Foram para revisão: {len(revisao)} de {len(linhas)}; rejeitados: {len(rejeitados)}"
     )
     esperados = [linha for linha in linhas if linha.espera_revisao]
-    pegos = [linha for linha in esperados if linha.status != Status.EXTRAIDO.value]
+    pegos = [linha for linha in esperados if _detectou(linha)]
     out.append(
-        f"- Erros intencionais detectados (foram para revisão): {len(pegos)} de {len(esperados)}"
+        f"- Erros intencionais detectados pelo motivo certo: {len(pegos)} de {len(esperados)}"
     )
     falsos = [
         linha
