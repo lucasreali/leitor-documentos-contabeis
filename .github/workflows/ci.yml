@@ -45,7 +45,9 @@ jobs:
           path: eval/resultado.*
 
   avaliacao-gemini:
-    name: Avaliação com o Gemini (só com o secret GEMINI_API_KEY)
+    name: Avaliação com o Gemini (manual, só com o secret GEMINI_API_KEY)
+    # Só por disparo manual: cada execução gasta cota gratuita do Gemini (20 requisições/dia).
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: [testes, tesseract]
     env:
@@ -58,15 +60,23 @@ jobs:
           else echo "tem=nao" >> "$GITHUB_OUTPUT"; echo "Sem GEMINI_API_KEY: avaliação real pulada."; fi
       - uses: actions/checkout@v4
         if: steps.chave.outputs.tem == 'sim'
+      # Respostas do LLM em cache por hash do texto: repetir a avaliação não gasta cota.
+      # O repositório já traz o cache da última execução completa; este cache guarda o resto.
+      - uses: actions/cache@v4
+        if: steps.chave.outputs.tem == 'sim'
+        with:
+          path: eval/cache_llm
+          key: cache-llm-${{ github.run_id }}
+          restore-keys: cache-llm-
       - if: steps.chave.outputs.tem == 'sim'
         run: docker compose build api
       - name: Avaliação com o Gemini
         if: steps.chave.outputs.tem == 'sim'
         run: >-
           docker compose run --rm --no-deps -e GEMINI_API_KEY api
-          python -m eval.avaliar --llm gemini --saida eval/resultado_gemini.md
+          python -m eval.avaliar --llm gemini --exigir-completa --saida eval/resultado_gemini.md
       - uses: actions/upload-artifact@v4
-        if: steps.chave.outputs.tem == 'sim'
+        if: always() && steps.chave.outputs.tem == 'sim'
         with:
           name: avaliacao-gemini
           path: eval/resultado_gemini.*
