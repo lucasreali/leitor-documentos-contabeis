@@ -18,7 +18,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://leitor:leitor@db:5432/leitor
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       LLM: ${LLM:-auto}
     ports:
       - "8000:8000"

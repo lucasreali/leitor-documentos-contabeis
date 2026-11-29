@@ -15,7 +15,7 @@ class Config(BaseSettings):
 
     database_url: str = "postgresql+psycopg://leitor:leitor@localhost:5432/leitor"
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
     # "auto": Gemini se houver chave, senão o extrator heurístico (LLM falso).
     llm: Literal["auto", "gemini", "heuristico"] = "auto"
     limiar_confianca_ocr: float = 60.0

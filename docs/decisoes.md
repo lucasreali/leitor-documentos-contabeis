@@ -125,3 +125,14 @@ simples que funciona.
     hora, sem ir à rede. Na API o comportamento continua o mesmo: falha do LLM manda o documento
     para revisão.
 32. **Job do Gemini no CI só por `workflow_dispatch`.** Rodar em todo push gastaria a cota diária.
+33. **Troca para `gemini-3.8-flash` (substitui a decisão 29).** Em 29/11/2026, chaves de projetos
+    novos passaram a receber `404 NOT_FOUND` no `gemini-2.5-flash`, com a mensagem "This model
+    models/gemini-2.5-flash is no longer available to new users. Please update your code to use
+    models/gemini-3.8-flash". A chave original esgotou a cota diária do 2.5 antes de completar a
+    avaliação, e as chaves novas só acessam o 3.8. A avaliação passou inteira para o
+    `gemini-3.8-flash` (padrão em `Config` e no compose). As 7 respostas do 2.5 que ficaram no
+    cache não entram no resultado: o cache é separado por modelo, e misturar dois modelos numa
+    mesma tabela não mediria nenhum dos dois.
+34. **Falha não transitória do LLM falha a avaliação.** Modelo inexistente (404), pedido inválido
+    (400) e afins contam como erro e fazem `--exigir-completa` sair com código 3. Antes disso, o
+    404 acima foi contado como extração errada e o script terminou com sucesso.
