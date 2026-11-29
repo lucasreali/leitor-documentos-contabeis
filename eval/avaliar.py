@@ -22,6 +22,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from leitor.adapters.cache_llm import LLMComCache, LLMRegistrandoFalhas
 from leitor.config import Config, construir_pipeline
 from leitor.domain.models import DadosDocumento, Status
 
@@ -91,6 +92,8 @@ class Linha:
     segundos: float
     camada: str | None
     motivo_esperado: str | None = None
+    nao_avaliado: str | None = None  # falha transitória do LLM (429, rede): fica fora das contas
+    do_cache: bool = False  # resposta do LLM veio do cache: o tempo não inclui o LLM
     acertos: dict[str, bool] = field(default_factory=dict)
     motivos: list[str] = field(default_factory=list)
 
@@ -99,11 +102,22 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
     config = Config(llm=llm)
     pipeline = construir_pipeline(config)
     pipeline.hoje = HOJE
+    registrador = LLMRegistrandoFalhas(pipeline.llm)
+    cache: LLMComCache | None = None
+    if config.modo_llm() == "gemini":
+        from leitor.adapters.gemini import VERSAO_PROMPT
+
+        cache = LLMComCache(registrador, RAIZ / "cache_llm", config.gemini_model, VERSAO_PROMPT)
+        pipeline.llm = cache
+    else:
+        pipeline.llm = registrador
     linhas: list[Linha] = []
     for caminho in sorted((RAIZ / "gabarito").glob("*.json")):
         gabarito = json.loads(caminho.read_text(encoding="utf-8"))
         esperado = DadosDocumento.model_validate(gabarito["dados"])
         conteudo = (RAIZ / "documentos" / gabarito["arquivo"]).read_bytes()
+        registrador.falhas.clear()
+        acertos_cache_antes = cache.acertos if cache else 0
         inicio = time.perf_counter()
         r = pipeline.processar(conteudo)
         segundos = time.perf_counter() - inicio
@@ -118,6 +132,8 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
             camada=r.camada_texto.value if r.camada_texto else None,
             motivos=r.motivos_revisao,
             motivo_esperado=gabarito.get("motivo_revisao"),
+            nao_avaliado=registrador.falhas[-1] if registrador.falhas else None,
+            do_cache=bool(cache and cache.acertos > acertos_cache_antes),
         )
         for c in CAMPOS:
             e, o = _valor(esperado, c), _valor(r.dados, c)
@@ -125,9 +141,11 @@ def avaliar(llm: str) -> tuple[list[Linha], Config]:
                 continue  # campo que não existe no documento e não foi inventado
             linha.acertos[c] = igual(c, e, o)
         linhas.append(linha)
+        situacao = "NÃO AVALIADO" if linha.nao_avaliado else linha.status
         print(
-            f"{linha.id} {linha.arquivo:38} {linha.status:9} {segundos:6.2f}s "
+            f"{linha.id} {linha.arquivo:38} {situacao:12} {segundos:6.2f}s "
             f"{sum(linha.acertos.values())}/{len(linha.acertos)} campos"
+            f"{' (cache)' if linha.do_cache else ''}"
         )
     return linhas, config
 
@@ -148,8 +166,10 @@ def _pct(acertos: int, total: int) -> str:
     return f"{100 * acertos / total:.1f}% ({acertos}/{total})" if total else "n/a"
 
 
-def relatorio(linhas: list[Linha], config: Config) -> str:
+def relatorio(todas: list[Linha], config: Config) -> str:
     modo = config.modo_llm()
+    linhas = [linha for linha in todas if not linha.nao_avaliado]
+    nao_avaliadas = [linha for linha in todas if linha.nao_avaliado]
     descricao_llm = (
         f"Gemini (`{config.gemini_model}`)"
         if modo == "gemini"
@@ -162,9 +182,18 @@ def relatorio(linhas: list[Linha], config: Config) -> str:
         f"- LLM: {descricao_llm}",
         f"- Ambiente: container Docker, Python {platform.python_version()}, "
         f"{platform.machine()}, {os.cpu_count()} CPUs visíveis",
-        f"- Documentos: {len(linhas)} fictícios (`eval/documentos`), gabarito em `eval/gabarito`",
+        f"- Documentos: {len(todas)} fictícios (`eval/documentos`), gabarito em `eval/gabarito`",
+        f"- **Documentos avaliados de fato: {len(linhas)} de {len(todas)}**",
         "",
     ]
+    if nao_avaliadas:
+        out += [
+            f"> **Avaliação incompleta.** {len(nao_avaliadas)} documento(s) não foram avaliados",
+            "> por falha transitória do LLM (cota, rede ou erro 5xx) e ficaram fora de todas",
+            "> as contas abaixo. Rode de novo quando a cota renovar: as respostas já obtidas",
+            "> estão em cache.",
+            "",
+        ]
     if modo != "gemini":
         out += [
             "> Avaliação com o LLM **falso**. O extrator por regras foi escrito olhando os modelos",
@@ -204,11 +233,18 @@ def relatorio(linhas: list[Linha], config: Config) -> str:
         if linha.status == Status.EXTRAIDO.value and not all(linha.acertos.values())
     ]
     out.append(f"- Aprovados automaticamente com algum campo errado: {len(erros_silenciosos)}")
-    por_pagina = [linha.segundos / max(linha.paginas, 1) for linha in linhas]
-    out.append(
-        f"- Tempo por página: mediana {statistics.median(por_pagina):.2f}s, "
-        f"máximo {max(por_pagina):.2f}s"
-    )
+    medidos = [linha for linha in linhas if not linha.do_cache]
+    por_pagina = [linha.segundos / max(linha.paginas, 1) for linha in medidos]
+    if por_pagina:
+        out.append(
+            f"- Tempo por página ({len(medidos)} documentos sem cache): mediana "
+            f"{statistics.median(por_pagina):.2f}s, máximo {max(por_pagina):.2f}s"
+        )
+    em_cache = len(linhas) - len(medidos)
+    if em_cache:
+        out.append(
+            f"- Respostas do LLM vindas do cache: {em_cache} (tempo desses fica fora da mediana)"
+        )
     out.append("")
 
     out += [
@@ -225,9 +261,10 @@ def relatorio(linhas: list[Linha], config: Config) -> str:
         t = sum(len(x.acertos) for x in ls)
         perfeitos = sum(all(x.acertos.values()) for x in ls)
         rev = sum(x.status != Status.EXTRAIDO.value for x in ls)
-        tempo = statistics.mean(x.segundos / max(x.paginas, 1) for x in ls)
+        tempos = [x.segundos / max(x.paginas, 1) for x in ls if not x.do_cache]
+        tempo = f"{statistics.mean(tempos):.2f}s" if tempos else "cache"
         out.append(
-            f"| {cat} | {len(ls)} | {_pct(a, t)} | {perfeitos}/{len(ls)} | {rev} | {tempo:.2f}s |"
+            f"| {cat} | {len(ls)} | {_pct(a, t)} | {perfeitos}/{len(ls)} | {rev} | {tempo} |"
         )
     out.append("")
 
@@ -243,15 +280,25 @@ def relatorio(linhas: list[Linha], config: Config) -> str:
         "| Doc | Arquivo | Camada | Status | Esperava revisão | Campos | Errados | Tempo |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    for linha in linhas:
+    for linha in todas:
+        if linha.nao_avaliado:
+            out.append(
+                f"| {linha.id} | {linha.arquivo} | {linha.camada or '-'} | não avaliado | "
+                f"{'sim' if linha.espera_revisao else 'não'} | - | - | - |"
+            )
+            continue
         errados = ", ".join(c for c, ok in linha.acertos.items() if not ok) or "-"
+        tempo = "cache" if linha.do_cache else f"{linha.segundos:.2f}s"
         out.append(
             f"| {linha.id} | {linha.arquivo} | {linha.camada or '-'} | {linha.status} | "
             f"{'sim' if linha.espera_revisao else 'não'} | "
-            f"{sum(linha.acertos.values())}/{len(linha.acertos)} | {errados} | "
-            f"{linha.segundos:.2f}s |"
+            f"{sum(linha.acertos.values())}/{len(linha.acertos)} | {errados} | {tempo} |"
         )
     out.append("")
+    if nao_avaliadas:
+        out += ["## Não avaliados", ""]
+        out += [f"- **{x.id}** ({x.arquivo}): {x.nao_avaliado}" for x in nao_avaliadas]
+        out.append("")
     out += ["## Motivos de revisão", ""]
     for linha in linhas:
         if linha.motivos:
@@ -264,6 +311,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--llm", default="auto", choices=["auto", "gemini", "heuristico"])
     parser.add_argument("--saida", default=str(RAIZ / "resultado.md"))
+    parser.add_argument(
+        "--exigir-completa",
+        action="store_true",
+        help="sai com código 2 se algum documento ficar sem avaliação",
+    )
     args = parser.parse_args()
     linhas, config = avaliar(args.llm)
     saida = Path(args.saida)
@@ -279,6 +331,11 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"gravado em {saida}")
+    faltando = [linha.id for linha in linhas if linha.nao_avaliado]
+    if faltando:
+        print(f"não avaliados: {', '.join(faltando)}")
+        if args.exigir_completa:
+            raise SystemExit(2)
 
 
 if __name__ == "__main__":
