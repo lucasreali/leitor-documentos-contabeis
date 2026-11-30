@@ -114,13 +114,48 @@ Conjunto de 20 documentos **fictícios** em `eval/documentos`, com gabarito em `
 4 NF-e XML, 6 PDFs com texto (BR, DE/CHF, FR/CHF, EN/EUR), 6 versões escaneadas desses PDFs
 (rotação leve, ruído e desfoque; 4 em PDF só-imagem e 2 em JPG) e 4 faturas suíças com QR-bill
 (2 PDFs e 2 PNG escaneados). Quatro deles têm erro proposital (CPF com dígito errado e total que
-não bate com os itens) e precisam ir para revisão. O relatório completo, com a tabela por
-documento e os motivos de revisão, está em [`eval/resultado.md`](eval/resultado.md).
+não bate com os itens) e precisam ir para revisão. Os relatórios completos têm a
+tabela por documento e os motivos de revisão.
 
-> **Os números abaixo vêm de uma execução com o LLM falso** (o extrator por regras), porque o
-> projeto foi construído sem `GEMINI_API_KEY`. **A avaliação com o Gemini está pendente.** O
-> extrator por regras foi escrito olhando estes modelos de documento, então os 100% da camada
-> de texto não medem um LLM. As camadas de XML, QR e OCR e as validações são as reais.
+### Gemini (`gemini-3.8-flash`): 15 de 20 documentos avaliados
+
+Execução de 30/11/2026, no container Docker (aarch64, 10 CPUs visíveis). Relatório completo em
+[`eval/resultado_gemini.md`](eval/resultado_gemini.md).
+
+> **Avaliação incompleta.** Os documentos 16 a 20 (a fatura EUR escaneada e os 4 QR-bills) não
+> foram avaliados: em três execuções, com duas chaves, a API respondeu `503` (modelo
+> sobrecarregado), `504` (prazo esgotado) ou `429` (cota diária gratuita). Falha da API não
+> conta como erro de extração: esses documentos ficam fora de todas as contas abaixo.
+
+| Categoria | Docs | Acurácia por campo | Docs com todos os campos certos | Foram para revisão |
+|---|---|---|---|---|
+| NF-e XML | 4 | 100.0% (46/46) | 4/4 | 0 |
+| PDF com texto | 6 | 100.0% (72/72) | 6/6 | 2 |
+| PDF escaneado | 3 | 86.1% (31/36) | 0/3 | 2 |
+| Imagem (JPG) | 2 | 82.6% (19/23) | 0/2 | 2 |
+| QR-bill (PDF e PNG) | 0 | não avaliado | - | - |
+| **Total** | **15** | **94.9% (168/177)** | **10/15** | **6** |
+
+- **Erros propositais detectados pelo motivo certo:** 4 de 4.
+- **Documentos corretos mandados para revisão sem precisar:** 2 de 11.
+- **Aprovados automaticamente com algum campo errado:** 1. No documento 14, o Gemini copiou o
+  imposto como "MWST 8.1%" em vez de "MWST". O valor (223.97) está certo, mas o rótulo não bate
+  com o gabarito, e nenhuma validação confere o nome do imposto.
+- **Campos com mais erro:** `numero` (80.0%) e `data_emissao` (86.7%), no OCR do cabeçalho.
+- **Tempo:** a latência do Gemini não foi medida de forma útil. Os `503` dispararam retentativas
+  com espera de 5 s a 20 s, e as respostas da execução final vieram do cache. Sem o LLM, o
+  pipeline levou de 1.07 s a 1.58 s por página nos escaneados e menos de 0.02 s nos PDFs com
+  texto.
+- **Comparação justa:** nos mesmos 15 documentos, o extrator por regras (abaixo) também acertou
+  168 de 177 campos, com 11 documentos 100% e nenhum aprovado com campo errado. Neste conjunto
+  pequeno, o Gemini não foi melhor que as regras escritas para estes modelos de documento.
+
+### Referência: LLM falso (extrator por regras), 20 documentos
+
+O extrator por regras (`LLMHeuristico`) implementa a mesma porta do LLM e roda sem chave. Ele
+foi escrito olhando estes modelos de documento, então os 100% da camada de texto não medem um
+LLM. As camadas de XML, QR e OCR e as validações são as reais. Relatório em
+[`eval/resultado.md`](eval/resultado.md).
 
 Execução de 29/11/2026, no container Docker (aarch64, 10 CPUs visíveis):
 
@@ -162,13 +197,12 @@ As principais estão abaixo; a lista completa, com o porquê de cada uma, está 
 
 ## Limitações
 
-- **A avaliação com o Gemini de verdade está pendente.** Este repositório foi construído sem
-  `GEMINI_API_KEY`, então a tabela acima vem do extrator por regras (`LLMHeuristico`), que
-  implementa a mesma porta do LLM. Ele foi escrito olhando os modelos destes documentos: na
-  camada de texto, os números dele são otimistas e não dizem nada sobre um LLM. O que a tabela
-  mede de forma justa são as camadas determinísticas (XML e QR), o OCR, as validações e o
-  roteamento para revisão. O job `avaliacao-gemini` do CI roda a avaliação real assim que o
-  secret existir.
+- **A avaliação com o Gemini está incompleta.** Faltam os documentos 16 a 20, incluindo todos
+  os QR-bills, por falha da API (`503`, `504` e cota diária). As respostas já obtidas estão em
+  cache (`eval/cache_llm`), então rodar de novo só chama a API para os que faltam. O job
+  `avaliacao-gemini` do CI roda só por disparo manual, para não gastar a cota gratuita.
+- **O nome do imposto não é validado.** "MWST 8.1%" passa como se fosse um rótulo correto; só o
+  valor entra nas somas.
 - **20 documentos fictícios, de poucos modelos.** É um conjunto pequeno e gerado; documentos
   reais têm muito mais variação de layout. O modo do Tesseract foi escolhido olhando três
   documentos do próprio conjunto (risco de sobreajuste).
@@ -238,7 +272,7 @@ O projeto foi construído com o Claude Code numa única sessão, com agentes de 
 | PostgreSQL e SQL | SQLAlchemy 2, psycopg 3, JSONB, migrações Alembic |
 | Docker | Tesseract e poppler só no container; `docker compose up` com banco, API e demonstração |
 | Testes | unitários com falsos, integração com Testcontainers, Tesseract real no container, conjunto de avaliação com gabarito |
-| CI/CD | GitHub Actions: lint, tipos, testes, Tesseract no container e avaliação com Gemini quando há secret |
+| CI/CD | GitHub Actions: lint, tipos, testes, Tesseract no container e avaliação com Gemini por disparo manual |
 | Linux | imagem Debian com dependências de sistema via apt; CI em Ubuntu |
 | Domínio contábil | NF-e, NFS-e, recibo, Rechnung/facture com MWST/TVA, QR-bill; DV de CNPJ, CPF e UID suíço; IBAN mod 97; soma de itens e impostos |
 
