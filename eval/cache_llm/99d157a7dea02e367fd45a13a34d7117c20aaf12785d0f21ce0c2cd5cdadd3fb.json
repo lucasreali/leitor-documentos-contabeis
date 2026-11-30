@@ -1,0 +1,37 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "versao_prompt": "1",
+  "resposta": {
+    "tipo_documento": "recibo",
+    "numero": null,
+    "emissor": {
+      "nome": "Marcos Exemplo Ribeiro",
+      "identificador": "004.592.308-60"
+    },
+    "destinatario": {
+      "nome": "Escritório Contábil Balanço Certo Ltda",
+      "identificador": "65.916.444/0001-17"
+    },
+    "data_emissao": "25/07/2026",
+    "data_vencimento": null,
+    "itens": [
+      {
+        "descricao": "Revisão de texto acadêmico (laudas)",
+        "quantidade": "12",
+        "valor_unitario": "14,79",
+        "valor_total": "177.48"
+      },
+      {
+        "descricao": "Aulas particulares de violão (horas)",
+        "quantidade": "7",
+        "valor_unitario": "61.00",
+        "valor_total": "427,00"
+      }
+    ],
+    "impostos": [],
+    "total": "604,48",
+    "moeda": "BRL",
+    "iban": null,
+    "confianca": 0.9
+  }
+}

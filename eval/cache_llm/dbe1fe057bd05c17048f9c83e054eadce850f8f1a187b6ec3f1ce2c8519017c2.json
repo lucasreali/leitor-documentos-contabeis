@@ -1,0 +1,48 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "versao_prompt": "1",
+  "resposta": {
+    "tipo_documento": "nota_fiscal",
+    "numero": null,
+    "emissor": {
+      "nome": "Codex Imaginário Tecnologia Ltda",
+      "identificador": "63.990.082/0001-89"
+    },
+    "destinatario": {
+      "nome": "Escritório Contábil Balanço Certo Ltda",
+      "identificador": "65.916.444/0001-17"
+    },
+    "data_emissao": null,
+    "data_vencimento": "17/04/2026",
+    "itens": [
+      {
+        "descricao": "Consultoria em processos contábeis (horas)",
+        "quantidade": "1",
+        "valor_unitario": "258,00",
+        "valor_total": "258,00"
+      },
+      {
+        "descricao": "Treinamento de equipe (horas)",
+        "quantidade": "4,5",
+        "valor_unitario": "95,00",
+        "valor_total": "427,50"
+      },
+      {
+        "descricao": "Suporte técnico mensal",
+        "quantidade": "10",
+        "valor_unitario": "1.228,68",
+        "valor_total": "12.286,80"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "ISS",
+        "valor": "648,62"
+      }
+    ],
+    "total": "12.972,30",
+    "moeda": "BRL",
+    "iban": null,
+    "confianca": 0.9
+  }
+}

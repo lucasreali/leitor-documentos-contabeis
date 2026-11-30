@@ -1,0 +1,48 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "versao_prompt": "1",
+  "resposta": {
+    "tipo_documento": "fatura",
+    "numero": "RE-2026-0966",
+    "emissor": {
+      "nome": "Bergblick Informatik AG",
+      "identificador": "CHE-757.263.730"
+    },
+    "destinatario": {
+      "nome": "Schreinerei Holzwurm GmbH",
+      "identificador": "CHE-449.474.950"
+    },
+    "data_emissao": "02.11.2026",
+    "data_vencimento": "02.12.2026",
+    "itens": [
+      {
+        "descricao": "Wartung Server (Std.)",
+        "quantidade": "4.5",
+        "valor_unitario": "178.00",
+        "valor_total": "801.00"
+      },
+      {
+        "descricao": "Schulung Mitarbeitende (Std.)",
+        "quantidade": "3",
+        "valor_unitario": "124.00",
+        "valor_total": "372.00"
+      },
+      {
+        "descricao": "Beratung Buchhaltung (Std.)",
+        "quantidade": "8",
+        "valor_unitario": "199.00",
+        "valor_total": "1'592.00"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "MWST 8.1%",
+        "valor": "223.97"
+      }
+    ],
+    "total": "2'988.97",
+    "moeda": "CHF",
+    "iban": "CH71 8423 5406 5506 6910 6",
+    "confianca": 0.98
+  }
+}

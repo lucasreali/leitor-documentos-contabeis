@@ -1,0 +1,48 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "versao_prompt": "1",
+  "resposta": {
+    "tipo_documento": "fatura",
+    "numero": "INV-2026-0401",
+    "emissor": {
+      "nome": "Nordlicht Software AG",
+      "identificador": "CHE-761.204.647"
+    },
+    "destinatario": {
+      "nome": "Helvetic Sample Trading AG",
+      "identificador": "CHE-979.954.499"
+    },
+    "data_emissao": "18.09.2026",
+    "data_vencimento": "18.10.2026",
+    "itens": [
+      {
+        "descricao": "Cloud hosting (monthly)",
+        "quantidade": "4",
+        "valor_unitario": "170.38",
+        "valor_total": "681.52"
+      },
+      {
+        "descricao": "Support plan - premium",
+        "quantidade": "7",
+        "valor_unitario": "996.14",
+        "valor_total": "6,972.98"
+      },
+      {
+        "descricao": "Technical documentation (hours)",
+        "quantidade": "1",
+        "valor_unitario": "103.00",
+        "valor_total": "103.00"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "VAT",
+        "valor": "628.36"
+      }
+    ],
+    "total": "8,385.86",
+    "moeda": "EUR",
+    "iban": "CH03 8587 7240 6722 7406 9",
+    "confianca": 1.0
+  }
+}

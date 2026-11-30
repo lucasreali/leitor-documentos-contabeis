@@ -1,0 +1,48 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "versao_prompt": "1",
+  "resposta": {
+    "tipo_documento": "fatura",
+    "numero": "FA-2026-0996",
+    "emissor": {
+      "nome": "Atelier Numérique du Lac Sàrl",
+      "identificador": "CHE-868.523.597 TVA"
+    },
+    "destinatario": {
+      "nome": "Fiduciaire La Vigne SA",
+      "identificador": "CHE-642.246.260"
+    },
+    "data_emissao": "09.10.2026",
+    "data_vencimento": "08.11.2026",
+    "itens": [
+      {
+        "descricao": "Installation réseau (forfait)",
+        "quantidade": "11",
+        "valor_unitario": "1'062.96",
+        "valor_total": "11'692.56"
+      },
+      {
+        "descricao": "Maintenance informatique (h)",
+        "quantidade": "7.5",
+        "valor_unitario": "155.00",
+        "valor_total": "1'162.50"
+      },
+      {
+        "descricao": "Abonnement logiciel comptable",
+        "quantidade": "12",
+        "valor_unitario": "425.98",
+        "valor_total": "5'111.76"
+      }
+    ],
+    "impostos": [
+      {
+        "tipo": "TVA",
+        "valor": "1'455.31"
+      }
+    ],
+    "total": "19'422.13",
+    "moeda": "CHF",
+    "iban": "CH77 8396 6854 2274 7252 8",
+    "confianca": 1.0
+  }
+}

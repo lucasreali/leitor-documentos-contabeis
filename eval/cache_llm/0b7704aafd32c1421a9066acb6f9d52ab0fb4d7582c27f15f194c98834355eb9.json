@@ -1,0 +1,49 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "versao_prompt": "1",
+  "resposta": {
+    "tipo_documento": "fatura",
+    "numero": null,
+    "emissor": {
+      "nome": "Distribuidora Vale do Ipê Comércio Ltda",
+      "identificador": "30.172.036/0001-13"
+    },
+    "destinatario": {
+      "nome": "Construtora Pedra Lisa S.A.",
+      "identificador": "88.169.099/0001-09"
+    },
+    "data_emissao": null,
+    "data_vencimento": "24/07/2026",
+    "itens": [
+      {
+        "descricao": "Chave de fenda isolada 1/4",
+        "quantidade": "4",
+        "valor_unitario": "34,85",
+        "valor_total": "139,40"
+      },
+      {
+        "descricao": "Disjuntor bipolar 32 A",
+        "quantidade": "10",
+        "valor_unitario": "86,04",
+        "valor_total": "860,40"
+      },
+      {
+        "descricao": "Fita isolante 19 mm x 20 m",
+        "quantidade": "6",
+        "valor_unitario": "9,26",
+        "valor_total": "55,56"
+      },
+      {
+        "descricao": "Rolo de lã 23 cm",
+        "quantidade": "6",
+        "valor_unitario": "26,93",
+        "valor_total": "161,58"
+      }
+    ],
+    "impostos": [],
+    "total": "1.306,94",
+    "moeda": "BRL",
+    "iban": null,
+    "confianca": 0.85
+  }
+}
