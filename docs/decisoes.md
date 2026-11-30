@@ -136,3 +136,8 @@ simples que funciona.
 34. **Falha não transitória do LLM falha a avaliação.** Modelo inexistente (404), pedido inválido
     (400) e afins contam como erro e fazem `--exigir-completa` sair com código 3. Antes disso, o
     404 acima foi contado como extração errada e o script terminou com sucesso.
+35. **Timeout de 120 s por chamada ao Gemini.** Uma chamada ficou presa 12 horas sem resposta e
+    travou a avaliação. Estourar o prazo vira falha transitória: o documento fica "não avaliado".
+36. **README com a avaliação parcial do Gemini (15 de 20).** Os documentos 16 a 20 falharam em três
+    execuções com `503`, `504` e cota diária. Publicar os 15 com o aviso é mais útil que esperar;
+    os números são trocados quando a avaliação completa sair.
