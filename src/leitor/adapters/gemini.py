@@ -34,9 +34,10 @@ Texto do documento:
 class LLMGemini:
     def __init__(self, api_key: str, modelo: str, tentativas: int = 4) -> None:
         # Saída estruturada (JSON mode) só existe na v1beta; algumas chaves caem na v1 por
-        # padrão e recebem 400 INVALID_ARGUMENT.
+        # padrão e recebem 400 INVALID_ARGUMENT. O timeout (ms) evita uma chamada presa para sempre.
         self._cliente = genai.Client(
-            api_key=api_key, http_options=types.HttpOptions(api_version="v1beta")
+            api_key=api_key,
+            http_options=types.HttpOptions(api_version="v1beta", timeout=120_000),
         )
         self.modelo = modelo
         self.tentativas = tentativas
